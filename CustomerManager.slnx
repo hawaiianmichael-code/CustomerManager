@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="CustomerManage.Database/CustomerManager.Database.csproj" Id="dd40844e-cfc8-c79f-6e4c-66e4992a7010" />
+  <Project Path="customermanager.client/customermanager.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="CustomerManager.Server/CustomerManager.Server.csproj" />
+</Solution>

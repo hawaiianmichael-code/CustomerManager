@@ -1,0 +1,67 @@
+﻿#root {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    text-align: center;
+}
+
+th, td {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+form input, form select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: none;
+}
+
+form button {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(37,99,235,0.10);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+thead th {
+    text-align: left;
+    border-bottom: 1px solid #e5e4e7;
+    padding: 8px;
+}
+
+tbody td {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+tr:nth-child(even) td {
+    background: rgba(0,0,0,0.015);
+}
+
+.search-container {
+    background: var(--bg);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 20px rgba(2,6,23,0.06);
+    margin-bottom: 14px;
+}
+
+.pagination button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #e5e4e7;
+    background: white;
+}
