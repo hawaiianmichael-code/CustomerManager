@@ -46,6 +46,8 @@ export default defineConfig({
         }
     },
     server: {
+        // do not auto-open a browser from Vite; Visual Studio will open the application URL
+        open: false,
         proxy: {
             '^/weatherforecast': {
                 target,
