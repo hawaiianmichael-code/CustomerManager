@@ -10,6 +10,60 @@ export interface CustomerDto {
   modifiedAt?: string | null;
 }
 
+export async function getCustomer(id: number): Promise<CustomerDto> {
+  const res = await fetch(`/api/customer/${id}`);
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Get customer failed: ${res.status} ${txt}`);
+  }
+  return await res.json();
+}
+
+export type CustomerCreate = {
+  firstName: string;
+  lastName: string;
+  email?: string | null;
+  phone?: string | null;
+  companyName?: string | null;
+  isActive?: boolean;
+};
+
+export type CustomerUpdate = {
+  customerId: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  companyName?: string | null;
+  isActive?: boolean | null;
+};
+
+export async function createCustomer(dto: CustomerCreate): Promise<number> {
+  const res = await fetch('/api/customer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dto),
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Create failed: ${res.status} ${txt}`);
+  }
+  const json = await res.json();
+  return json.customerId ?? json.CustomerId ?? json?.CustomerId ?? json?.customerId;
+}
+
+export async function updateCustomer(id: number, dto: CustomerUpdate): Promise<void> {
+  const res = await fetch(`/api/customer/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dto),
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Update failed: ${res.status} ${txt}`);
+  }
+}
+
 export interface SearchResponse {
   data: CustomerDto[];
   totalCount: number;

@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import { searchCustomers } from '../services/customerService'
 import type { CustomerDto, SearchParams } from '../services/customerService'
 
-export default function CustomerSearch() {
+type Props = {
+  onEdit?: (id: number) => void
+  refreshKey?: number
+}
+
+export default function CustomerSearch({ onEdit, refreshKey }: Props = {}) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -22,7 +27,7 @@ export default function CustomerSearch() {
   useEffect(() => {
     doSearch()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageNumber, pageSize])
+  }, [pageNumber, pageSize, refreshKey])
 
   async function doSearch(overrides?: Partial<SearchParams>) {
     setLoading(true)
@@ -140,6 +145,7 @@ export default function CustomerSearch() {
               <th style={headerStyleFor('Created')} onClick={() => onHeaderClick('Created')}>
                 Created {sortColumn === 'CreatedAt' ? (sortDirection === 'ASC' ? '↑' : '↓') : ''}
               </th>
+              <th style={{ textAlign: 'left' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -151,6 +157,9 @@ export default function CustomerSearch() {
                 <td>{r.companyName ?? ''}</td>
                 <td>{r.isActive ? 'Yes' : 'No'}</td>
                 <td>{new Date(r.createdAt).toLocaleDateString()}</td>
+                <td>
+                  <button onClick={() => onEdit && onEdit(r.customerId)}>Edit</button>
+                </td>
               </tr>
             ))}
           </tbody>
