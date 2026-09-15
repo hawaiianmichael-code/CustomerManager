@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { searchCustomers } from '../services/customerService'
 import type { CustomerDto, SearchParams } from '../services/customerService'
 
@@ -6,8 +6,8 @@ type Props = {
   onEdit?: (id: number) => void
   refreshKey?: number
 }
-
 export default function CustomerSearch({ onEdit, refreshKey }: Props = {}) {
+
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -23,6 +23,18 @@ export default function CustomerSearch({ onEdit, refreshKey }: Props = {}) {
   const [sortDirection, setSortDirection] = useState<'ASC' | 'DESC'>('ASC')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const debounceRef = useRef<number | null>(null)
+
+  const triggerDebouncedSearch = () => {
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current)
+    }
+    debounceRef.current = window.setTimeout(() => {
+      setPageNumber(1)
+      doSearch()
+      debounceRef.current = null
+    }, 500)
+  }
 
   useEffect(() => {
     doSearch()
@@ -50,17 +62,12 @@ export default function CustomerSearch({ onEdit, refreshKey }: Props = {}) {
       const resp = await searchCustomers(params)
       setResults(resp.data)
       setTotalCount(resp.totalCount)
-    } catch (err: any) {
-      setError(err?.message ?? 'Unknown error')
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setError(msg || 'Unknown error')
     } finally {
       setLoading(false)
     }
-  }
-
-  function onSearchClick(e: React.FormEvent) {
-    e.preventDefault()
-    setPageNumber(1)
-    doSearch()
   }
 
   // map UI column to backend column names where needed
@@ -103,28 +110,156 @@ export default function CustomerSearch({ onEdit, refreshKey }: Props = {}) {
 
   return (
     <div>
-      <form onSubmit={onSearchClick} style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <input placeholder="First name" value={firstName} onChange={e => setFirstName(e.target.value)} />
-          <input placeholder="Last name" value={lastName} onChange={e => setLastName(e.target.value)} />
-          <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
-          <input placeholder="Phone" value={phone} onChange={e => setPhone(e.target.value)} />
-          <input placeholder="Company" value={companyName} onChange={e => setCompanyName(e.target.value)} />
-          <select value={isActive} onChange={e => setIsActive(e.target.value)}>
+      <div className="search-container">
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input
+            placeholder="First name"
+            value={firstName}
+            onChange={e => {
+              const v = e.target.value
+              setFirstName(v)
+              const allBlank = v.trim() === '' && lastName.trim() === '' && email.trim() === '' && phone.trim() === '' && companyName.trim() === '' && isActive === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 160 }}
+          />
+          <input
+            placeholder="Last name"
+            value={lastName}
+            onChange={e => {
+              const v = e.target.value
+              setLastName(v)
+              const allBlank = firstName.trim() === '' && v.trim() === '' && email.trim() === '' && phone.trim() === '' && companyName.trim() === '' && isActive === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 160 }}
+          />
+          <input
+            placeholder="Email"
+            value={email}
+            onChange={e => {
+              const v = e.target.value
+              setEmail(v)
+              const allBlank = firstName.trim() === '' && lastName.trim() === '' && v.trim() === '' && phone.trim() === '' && companyName.trim() === '' && isActive === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 220 }}
+          />
+          <input
+            placeholder="Phone"
+            value={phone}
+            onChange={e => {
+              const v = e.target.value
+              setPhone(v)
+              const allBlank = firstName.trim() === '' && lastName.trim() === '' && email.trim() === '' && v.trim() === '' && companyName.trim() === '' && isActive === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 140 }}
+          />
+          <input
+            placeholder="Company"
+            value={companyName}
+            onChange={e => {
+              const v = e.target.value
+              setCompanyName(v)
+              const allBlank = firstName.trim() === '' && lastName.trim() === '' && email.trim() === '' && phone.trim() === '' && v.trim() === '' && isActive === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 200 }}
+          />
+          <select
+            value={isActive}
+            onChange={e => {
+              const v = e.target.value
+              setIsActive(v)
+              const allBlank = firstName.trim() === '' && lastName.trim() === '' && email.trim() === '' && phone.trim() === '' && companyName.trim() === '' && v === ''
+              if (allBlank) {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1)
+                doSearch()
+              } else {
+                triggerDebouncedSearch()
+              }
+            }}
+            style={{ width: 120 }}
+          >
             <option value="">Any</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
           </select>
-          <button type="submit">Search</button>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+            <button
+              className="btn secondary"
+              onClick={() => {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setFirstName(''); setLastName(''); setEmail(''); setPhone(''); setCompanyName(''); setIsActive('');
+                setPageNumber(1);
+                doSearch();
+              }}
+              aria-label="Clear filters"
+            >
+              {/* clear icon */}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                <path d="M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                if (debounceRef.current) { window.clearTimeout(debounceRef.current); debounceRef.current = null }
+                setPageNumber(1);
+                doSearch();
+              }}
+              aria-label="Run search"
+            >
+              {/* search icon */}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </form>
-
+      </div>
       {loading && <div>Loading...</div>}
       {error && <div style={{ color: 'crimson' }}>{error}</div>}
 
       <div style={{ marginTop: 12 }}>
-        <div>Results: {totalCount} — Page {pageNumber} of {totalPages}</div>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>Results: {totalCount} — Page {pageNumber} of {totalPages}</div>
+        </div>
+        <table className="table">
           <thead>
             <tr>
               <th style={headerStyleFor('Name')} onClick={() => onHeaderClick('Name')}>
